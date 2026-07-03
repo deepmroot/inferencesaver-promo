@@ -1,0 +1,375 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Frame 5 — Mechanism: one-line switch (typewriter-reveal, adapted) -->
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face{font-family:"Cal Sans";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/CalSansUI.woff2") format("woff2");}
+        @font-face{font-family:"Gilroy-Bold";font-weight:700;font-style:normal;font-display:block;src:url("assets/fonts/GilroyBold-Bold.woff") format("woff");}
+        @font-face{font-family:"Gilroy-Medium";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/GilroyMedium-Medium.woff") format("woff");}
+        @font-face{font-family:"Gilroy-Regular";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/GilroyRegular-Regular.woff") format("woff");}
+
+        #root {
+          position: absolute;
+          inset: 0;
+          container-type: size;
+          overflow: hidden;
+          font-family: "Gilroy-Regular", sans-serif;
+        }
+        .clip {
+          position: absolute;
+          inset: 0;
+        }
+        /* full-bleed cream ground lives on a clip, never on #root */
+        .bg {
+          background: #FFFAF0;
+        }
+
+        /* ---------- chrome ---------- */
+        .topbar {
+          position: absolute;
+          top: 2.5cqw;
+          left: 3.3cqw;
+          right: 3.3cqw;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-family: monospace;
+          font-size: 1.25cqw;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: #24061A;
+        }
+
+        /* ---------- left column ---------- */
+        .colL {
+          position: absolute;
+          left: 5cqw;
+          top: 10.4cqw;
+          width: 30cqw;
+        }
+        .kicker {
+          display: inline-block;
+          background: #24061A;
+          color: #FFFAF0;
+          font-family: monospace;
+          font-size: 1.25cqw;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          padding: 0.5cqw 1cqw;
+        }
+        .headline {
+          margin-top: 1.7cqw;
+          max-width: 25cqw;
+          font-family: "Cal Sans", sans-serif;
+          font-weight: 600;
+          font-size: 4.2cqw;
+          line-height: 0.92;
+          letter-spacing: -0.01em;
+          color: #24061A;
+        }
+        .headline .w {
+          display: inline-block;
+          margin-right: 0.9cqw;
+        }
+        .subline {
+          margin-top: 1.9cqw;
+          font-family: "Cal Sans", sans-serif;
+          font-weight: 600;
+          font-size: 1.77cqw;
+          line-height: 1.0;
+          color: #EB3D5B;
+        }
+
+        /* ---------- code panel ---------- */
+        .panel {
+          position: absolute;
+          left: 40cqw;
+          top: 9cqw;
+          width: 54cqw;
+          background: #24061A;
+          border: 0.4cqw solid #24061A;
+          box-shadow: 1.25cqw 1.25cqw 0 #EB3D5B, 1.25cqw 1.25cqw 0 0.2cqw #24061A;
+        }
+        .panel-head {
+          display: flex;
+          align-items: center;
+          gap: 0.9cqw;
+          background: #FFE4EC;
+          border-bottom: 0.3cqw solid #24061A;
+          padding: 0.8cqw 1.6cqw;
+          font-family: monospace;
+          font-size: 1.25cqw;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: #24061A;
+        }
+        .dot {
+          width: 0.7cqw;
+          height: 0.7cqw;
+          background: #24061A;
+        }
+        .panel-head .fname {
+          margin-left: 0.7cqw;
+        }
+        .code {
+          padding: 1.9cqw 2.2cqw;
+          font-family: monospace;
+          font-size: 1.46cqw;
+          color: #FFFAF0;
+        }
+        .cl {
+          position: relative;
+          display: flex;
+          align-items: center;
+          height: 2.75cqw;
+          white-space: pre;
+        }
+        .cl span {
+          position: relative;
+          z-index: 1;
+          white-space: pre;
+        }
+        .cl-import {
+          color: rgba(255, 250, 240, 0.7);
+        }
+        .hl-bar {
+          position: absolute;
+          top: 0.15cqw;
+          bottom: 0.15cqw;
+          left: -0.8cqw;
+          right: -0.8cqw;
+          background: rgba(235, 61, 91, 0.28);
+          transform-origin: left center;
+          z-index: 0;
+        }
+        .caret {
+          display: inline-block;
+          width: 0.75cqw;
+          height: 1.85cqw;
+          margin-left: 0.18cqw;
+          background: #FFFAF0;
+          opacity: 0;
+        }
+
+        /* ---------- diff pill (the frame's single rounded element) ---------- */
+        .diff-pill {
+          position: absolute;
+          left: -3.6cqw;
+          top: 13.45cqw;
+          background: #FFE4EC;
+          border: 0.2cqw solid #24061A;
+          border-radius: 999px;
+          padding: 0.45cqw 1.1cqw;
+          font-family: monospace;
+          font-size: 1.25cqw;
+          letter-spacing: 0.06em;
+          color: #24061A;
+          white-space: nowrap;
+        }
+      </style>
+
+      <div id="root" data-composition-id="05-code" data-duration="5" data-width="1920" data-height="1080">
+        <div id="f05-bg" class="clip bg" data-start="0" data-duration="5" data-track-index="0"></div>
+
+        <div id="f05-stage" class="clip" data-start="0" data-duration="5" data-track-index="1">
+          <div class="topbar" id="f05-chrome">
+            <div>Mechanism &middot; 05</div>
+            <div>OpenAI-compatible</div>
+          </div>
+
+          <div class="colL">
+            <div class="kicker" id="f05-kicker">No rewrite</div>
+            <h1 class="headline" id="f05-headline">
+              <span class="w">Keep</span><span class="w">your</span><span class="w">OpenAI</span><span class="w">SDK.</span>
+            </h1>
+            <div class="subline" id="f05-subline">Change one line.</div>
+          </div>
+
+          <div class="panel" id="f05-panel">
+            <div class="panel-head">
+              <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+              <div class="fname">client.ts</div>
+            </div>
+            <div class="code">
+              <div class="cl cl-import"><span>import OpenAI from 'openai'</span><span class="caret" id="f05-c1"></span></div>
+              <div class="cl"></div>
+              <div class="cl"><span id="f05-l3"></span><span class="caret" id="f05-c3"></span></div>
+              <div class="cl">
+                <div class="hl-bar" id="f05-hl"></div>
+                <span id="f05-l4a"></span><span id="f05-l4b"></span><span class="caret" id="f05-c4"></span>
+              </div>
+              <div class="cl"><span id="f05-l5"></span><span class="caret" id="f05-c5"></span></div>
+              <div class="cl"><span id="f05-l6"></span><span class="caret" id="f05-c6"></span></div>
+            </div>
+            <div class="diff-pill" id="f05-pill">+1&nbsp;&nbsp;&minus;1</div>
+          </div>
+        </div>
+      </div>
+
+      <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+      <script>
+        window.__timelines = window.__timelines || {};
+        (function () {
+          var DUR = 5;
+          var CREAM = "#FFFAF0";
+          var ACCENT = "#EB3D5B";
+          var MUTED = "rgba(255,250,240,0.55)";
+
+          var tl = gsap.timeline({ paused: true });
+
+          /* ---------- Scene 1 (0.0–1.2s): headline + seated panel ---------- */
+          tl.fromTo("#f05-chrome", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.10);
+          tl.fromTo("#f05-kicker", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.05);
+          tl.fromTo(
+            "#f05-headline .w",
+            { opacity: 0, y: 42 },
+            { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.09 },
+            0.15
+          );
+          tl.fromTo("#f05-panel", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.8, ease: "power3.out" }, 0.15);
+
+          /* ---------- Scene 2 (1.2–3.6s): type-on + backspace/retype swap ---------- */
+          // discrete-text-sequence states per line (chunked keystrokes, think-pause, backspace, brand retype)
+          var SEQ = {
+            "f05-l3": [
+              { t: 0, s: "" },
+              { t: 1.20, s: "co" },
+              { t: 1.28, s: "const cl" },
+              { t: 1.36, s: "const client = " },
+              { t: 1.45, s: "const client = new Open" },
+              { t: 1.53, s: "const client = new OpenAI({" }
+            ],
+            "f05-l4a": [
+              { t: 0, s: "" },
+              { t: 1.66, s: "  base" },
+              { t: 1.74, s: "  baseURL" },
+              { t: 1.82, s: "  baseURL: " }
+            ],
+            "f05-l4b": [
+              { t: 0, s: "" },
+              { t: 1.88, s: "'ht" },
+              { t: 1.95, s: "'https://" },
+              { t: 2.03, s: "'https://api.op" },
+              { t: 2.10, s: "'https://api.openai.com" },
+              { t: 2.18, s: "'https://api.openai.com/v1'," },
+              /* think pause, then backspace peels the stock value */
+              { t: 2.38, s: "'https://api.openai.com/v1" },
+              { t: 2.44, s: "'https://api.openai.com" },
+              { t: 2.50, s: "'https://api.open" },
+              { t: 2.56, s: "'https://api." },
+              /* brand retype — the one-line switch */
+              { t: 2.64, s: "'https://api.inf" },
+              { t: 2.72, s: "'https://api.inferences" },
+              { t: 2.80, s: "'https://api.inferencesaver" },
+              { t: 2.88, s: "'https://api.inferencesaver.com" },
+              { t: 2.96, s: "'https://api.inferencesaver.com/v1" },
+              { t: 3.04, s: "'https://api.inferencesaver.com/v1'," }
+            ],
+            "f05-l5": [
+              { t: 0, s: "" },
+              { t: 3.14, s: "  apiK" },
+              { t: 3.22, s: "  apiKey: proc" },
+              { t: 3.30, s: "  apiKey: process.env.INF" },
+              { t: 3.38, s: "  apiKey: process.env.INFERENCE_API_KEY" }
+            ],
+            "f05-l6": [
+              { t: 0, s: "" },
+              { t: 3.50, s: "})" }
+            ]
+          };
+
+          // context-sensitive caret: which line carries the live caret, when
+          var CARETS = [
+            { id: "f05-c3", from: 0.0, to: 1.62 },
+            { id: "f05-c4", from: 1.62, to: 3.10 },
+            { id: "f05-c5", from: 3.10, to: 3.46 },
+            { id: "f05-c6", from: 3.46, to: 5.01 }
+          ];
+          // windows where keystrokes are landing → caret solid, no blink
+          var TYPING = [
+            [1.20, 1.55],
+            [1.66, 2.20],
+            [2.38, 3.06],
+            [3.14, 3.40],
+            [3.50, 3.58]
+          ];
+
+          var els = {};
+          for (var k in SEQ) els[k] = document.getElementById(k);
+          var caretEls = {};
+          CARETS.forEach(function (c) { caretEls[c.id] = document.getElementById(c.id); });
+          var l4b = document.getElementById("f05-l4b");
+
+          function stateAt(arr, t) {
+            for (var i = arr.length - 1; i >= 0; i--) {
+              if (t >= arr[i].t) return arr[i].s;
+            }
+            return "";
+          }
+          function inWindow(wins, t) {
+            for (var i = 0; i < wins.length; i++) {
+              if (t >= wins[i][0] && t <= wins[i][1]) return true;
+            }
+            return false;
+          }
+
+          var panelEl = document.getElementById("f05-panel");
+          var driver = { t: 0 };
+          tl.to(
+            driver,
+            {
+              t: DUR,
+              duration: DUR,
+              ease: "none",
+              onUpdate: function () {
+                var t = driver.t;
+                // 1) discrete text states
+                for (var id in SEQ) els[id].textContent = stateAt(SEQ[id], t);
+
+                // 2) caret: active line, blink (deterministic sin, 7 cycles / 5s), segment color
+                var typing = inWindow(TYPING, t);
+                var blinkOn = Math.sin(t * Math.PI * 2 * 1.4) > 0;
+                var color = CREAM;
+                if (t >= 2.30 && t < 2.60) color = MUTED;       // backspace segment
+                else if (t >= 2.60 && t <= 3.06) color = ACCENT; // brand retype segment
+                CARETS.forEach(function (c) {
+                  var active = t >= c.from && t < c.to;
+                  var el = caretEls[c.id];
+                  el.style.opacity = active ? (typing || blinkOn ? "1" : "0") : "0";
+                  el.style.background = color;
+                });
+
+                // 3) the retyped value reads in accent from the swap onward
+                l4b.style.color = t >= 2.58 ? ACCENT : CREAM;
+
+                // 4) Scene 3 settle: subtle deterministic jitter on the panel (ends at 0)
+                var jy = 0;
+                if (t >= 3.8) jy = 2.2 * Math.sin((t - 3.8) * Math.PI * 2 * 1.25);
+                gsap.set(panelEl, { y: jy });
+              }
+            },
+            0
+          );
+
+          /* highlight sweep on the swapped line + "Change one line." payoff */
+          tl.fromTo("#f05-hl", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 3.04);
+          tl.fromTo("#f05-subline", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 3.12);
+
+          /* ---------- Scene 3 (3.6–5.0s): "+1 −1" diff pill pops; panel settles ---------- */
+          tl.fromTo(
+            "#f05-pill",
+            { opacity: 0, scale: 0.5 },
+            { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.9)" },
+            3.72
+          );
+
+          window.__timelines["05-code"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

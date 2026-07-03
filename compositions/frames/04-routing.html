@@ -1,0 +1,437 @@
+<template>
+  <div id="root" data-composition-id="04-routing" data-duration="5" data-width="1920" data-height="1080">
+    <style>
+      @font-face{font-family:"Cal Sans";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/CalSansUI.woff2") format("woff2");}
+      @font-face{font-family:"Gilroy-Bold";font-weight:700;font-style:normal;font-display:block;src:url("assets/fonts/GilroyBold-Bold.woff") format("woff");}
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        container-type: size;
+        font-family: "Gilroy-Bold", sans-serif;
+      }
+
+      /* Full-bleed cream ground — dedicated clip layer, never on #root */
+      .f04r-bg {
+        position: absolute;
+        inset: 0;
+        background: #FFFAF0;
+        z-index: 0;
+      }
+
+      /* ── camera (Scene 3 push-in target: the hub at 960,565) ── */
+      #f04r-camera {
+        position: absolute;
+        inset: 0;
+        transform-origin: 50% 52.3%;
+        will-change: transform;
+        z-index: 1;
+      }
+
+      /* ── headline, per-word reveal ── */
+      #f04r-headline {
+        position: absolute;
+        top: 5.6cqw;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        font-family: "Cal Sans", sans-serif;
+        font-weight: 600;
+        font-size: 4.2cqw;
+        line-height: 0.92;
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+        color: #24061A;
+      }
+      #f04r-headline .f04r-w {
+        display: inline-block;
+        will-change: transform, opacity;
+      }
+
+      /* ── connector lines layer (under chips + hub) ── */
+      #f04r-lines {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      /* ── model chips: outer wrapper owns position + depth scale (CSS only),
+             inner .f04r-chip is the GSAP-animated element ── */
+      .f04r-chipwrap {
+        position: absolute;
+        z-index: 2;
+        transform: translate(-50%, -50%) scale(var(--ds, 1));
+      }
+      .f04r-chip {
+        --dof: 0px;
+        display: inline-block;
+        white-space: nowrap;
+        padding: 0.72cqw 1.2cqw;
+        border: 0.16cqw solid #24061A;
+        border-radius: 999px;
+        background: #FFE4EC;
+        color: #24061A;
+        font-family: monospace;
+        font-size: 1.25cqw;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        filter: blur(var(--dof));
+        will-change: filter, transform, opacity;
+      }
+
+      /* ── hub card (focal) — the frame's ONE hard offset shadow ── */
+      #f04r-hubwrap {
+        position: absolute;
+        left: 960px;
+        top: 565px;
+        z-index: 5;
+        transform: translate(-50%, -50%);
+      }
+      #f04r-hub {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.85cqw;
+        padding: 1.6cqw 2.3cqw;
+        border: 0.31cqw solid #24061A;
+        background: #FFFAF0;
+        box-shadow: 1.25cqw 1.25cqw 0 #EB3D5B, 1.25cqw 1.25cqw 0 0.2cqw #24061A;
+        will-change: transform, opacity;
+      }
+      .f04r-hub-kicker {
+        background: #24061A;
+        color: #FFFAF0;
+        font-family: monospace;
+        font-size: 1.05cqw;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 0.32cqw 0.85cqw;
+      }
+      .f04r-hub-name {
+        font-family: "Cal Sans", sans-serif;
+        font-weight: 600;
+        font-size: 2.55cqw;
+        line-height: 0.92;
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+        color: #24061A;
+      }
+
+      /* ── price tag on the chosen path ── */
+      #f04r-tagwrap {
+        position: absolute;
+        left: 1250px;
+        top: 616px;
+        z-index: 6;
+        transform: translate(-50%, -50%) rotate(-4deg);
+      }
+      #f04r-tag {
+        display: inline-block;
+        white-space: nowrap;
+        background: #EB3D5B;
+        color: #24061A;
+        border: 0.16cqw solid #24061A;
+        padding: 0.48cqw 0.95cqw;
+        font-family: monospace;
+        font-size: 1.15cqw;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        will-change: transform, opacity;
+      }
+
+      /* ── chrome topbar (outside camera, locked) ── */
+      #f04r-chrome {
+        position: absolute;
+        top: 2.5cqw;
+        left: 3.3cqw;
+        right: 3.3cqw;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 8;
+        will-change: transform, opacity;
+      }
+      .f04r-chrome-label {
+        font-family: monospace;
+        font-size: 1.15cqw;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #24061A;
+      }
+      .f04r-chrome-pill {
+        font-family: monospace;
+        font-size: 1.05cqw;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #24061A;
+        border: 0.16cqw solid #24061A;
+        border-radius: 999px;
+        padding: 0.34cqw 1cqw;
+      }
+
+      /* ── onscreen copy row (outside camera, above keep-out) ── */
+      #f04r-caption-row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 830px;
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+        gap: 1cqw;
+        z-index: 8;
+      }
+      #f04r-cap1 {
+        font-family: "Gilroy-Bold", sans-serif;
+        font-weight: 700;
+        font-size: 1.6cqw;
+        color: #24061A;
+        will-change: transform, opacity;
+      }
+      #f04r-cap2 {
+        display: inline-block;
+        font-family: "Cal Sans", sans-serif;
+        font-weight: 600;
+        font-size: 2.3cqw;
+        line-height: 0.92;
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+        color: #EB3D5B;
+        will-change: transform, opacity;
+      }
+    </style>
+
+    <div class="clip f04r-bg" id="f04r-bg" data-start="0" data-duration="5" data-track-index="0"></div>
+
+    <div id="f04r-camera">
+      <div id="f04r-headline">
+        <span class="f04r-w">1,000+</span>
+        <span class="f04r-w">MODELS.</span>
+        <span class="f04r-w">EVERY</span>
+        <span class="f04r-w">PROVIDER.</span>
+      </div>
+
+      <svg id="f04r-lines" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+        <ellipse id="f04r-orbit" cx="960" cy="565" rx="560" ry="225" fill="none"
+          stroke="#24061A" stroke-width="2" stroke-dasharray="4 10" opacity="0"></ellipse>
+        <!-- connector lines + accent path injected by script -->
+      </svg>
+
+      <div id="f04r-ring">
+        <!-- chips injected by script -->
+        <div id="f04r-hubwrap">
+          <div id="f04r-hub">
+            <div class="f04r-hub-kicker">SMART&nbsp;ROUTER</div>
+            <div class="f04r-hub-name" data-layout-allow-occlusion="true">INFERENCESAVER</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="f04r-tagwrap">
+        <div id="f04r-tag" data-layout-allow-occlusion="true">BEST&nbsp;PRICE&nbsp;&#10003;</div>
+      </div>
+    </div>
+
+    <div id="f04r-chrome">
+      <div class="f04r-chrome-label">04 &mdash; MECHANISM</div>
+      <div class="f04r-chrome-pill">SMART&nbsp;ROUTING</div>
+    </div>
+
+    <div id="f04r-caption-row">
+      <div id="f04r-cap1">Routed to the fastest, cheapest option &mdash;</div>
+      <div id="f04r-cap2">AUTOMATICALLY.</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+
+        /* ── geometry (avatar-cloud-network: nodes on an ellipse around the hub) ── */
+        var CX = 960, CY = 565;      // hub center — matches #f04r-hubwrap left/top
+        var RX = 560, RY = 225;      // ring ~58% of frame width
+
+        // 8 model chips; depth 1=near(bottom) 2=mid(sides) 3=far(top) — 3 depth layers
+        var CHIPS = [
+          { label: "GPT-5.5",         a: -90,  d: 3 },
+          { label: "CLAUDE OPUS 4.8", a: -45,  d: 3 },
+          { label: "GEMINI 3.1 PRO",  a: 0,    d: 2 },
+          { label: "DEEPSEEK",        a: 45,   d: 1, chosen: true },
+          { label: "SONNET 5",        a: 90,   d: 1 },
+          { label: "MISTRAL",         a: 135,  d: 1 },
+          { label: "LLAMA",           a: 180,  d: 2 },
+          { label: "+1,000 MORE",     a: -135, d: 3 }
+        ];
+        var DEPTH_SCALE = { 1: 1, 2: 0.93, 3: 0.86 };
+
+        var ring = document.getElementById("f04r-ring");
+        var svg = document.getElementById("f04r-lines");
+        var SVGNS = "http://www.w3.org/2000/svg";
+
+        var chipEls = [], lineEls = [], chosen = null;
+
+        CHIPS.forEach(function (c, i) {
+          var rad = (c.a * Math.PI) / 180;
+          var x = CX + Math.cos(rad) * RX;
+          var y = CY + Math.sin(rad) * RY;
+
+          // outer wrapper: CSS transform only (position + depth scale), never GSAP-animated
+          var wrap = document.createElement("div");
+          wrap.className = "f04r-chipwrap";
+          wrap.style.left = x + "px";
+          wrap.style.top = y + "px";
+          wrap.style.setProperty("--ds", String(DEPTH_SCALE[c.d]));
+
+          // inner chip: the GSAP-animated element (scale / opacity / --dof)
+          var chip = document.createElement("div");
+          chip.className = "f04r-chip";
+          chip.id = "f04r-chip-" + i;
+          chip.textContent = c.label;
+          chip.dataset.depth = String(c.d);
+          wrap.appendChild(chip);
+          ring.appendChild(wrap);
+
+          // connector line — drawn FROM the chip TO the hub (svg-path-draw)
+          var line = document.createElementNS(SVGNS, "line");
+          line.setAttribute("x1", String(x));
+          line.setAttribute("y1", String(y));
+          line.setAttribute("x2", String(CX));
+          line.setAttribute("y2", String(CY));
+          line.setAttribute("stroke", "#24061A");
+          line.setAttribute("stroke-width", "3");
+          line.setAttribute("stroke-linecap", "round");
+          line.setAttribute("opacity", "0.55");
+          var len = Math.hypot(x - CX, y - CY);
+          line.style.strokeDasharray = String(len);
+          line.style.strokeDashoffset = String(len);
+          svg.appendChild(line);
+
+          chipEls.push({ el: chip, cfg: c });
+          lineEls.push({ el: line, cfg: c });
+          if (c.chosen) chosen = { chip: chip, x: x, y: y };
+        });
+
+        // accent path — hub → chosen chip, drawn thicker in #EB3D5B (Scene 2 signature)
+        var accent = document.createElementNS(SVGNS, "line");
+        accent.setAttribute("x1", String(CX));
+        accent.setAttribute("y1", String(CY));
+        accent.setAttribute("x2", String(chosen.x));
+        accent.setAttribute("y2", String(chosen.y));
+        accent.setAttribute("stroke", "#EB3D5B");
+        accent.setAttribute("stroke-width", "9");
+        accent.setAttribute("stroke-linecap", "round");
+        var alen = Math.hypot(chosen.x - CX, chosen.y - CY);
+        accent.style.strokeDasharray = String(alen);
+        accent.style.strokeDashoffset = String(alen);
+        svg.appendChild(accent);
+
+        /* ── one paused timeline ── */
+        var tl = gsap.timeline({ paused: true });
+
+        // chrome topbar
+        tl.fromTo("#f04r-chrome",
+          { opacity: 0, y: -14 },
+          { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.05);
+
+        /* Scene 1 (0.0–1.6s) — headline per-word (dynamic-content-sequencing:
+           each word's start derives from cumulative content length) */
+        var words = document.querySelectorAll("#f04r-headline .f04r-w");
+        var wt = 0.10;
+        words.forEach(function (w) {
+          tl.fromTo(w,
+            { opacity: 0, yPercent: 70 },
+            { opacity: 1, yPercent: 0, duration: 0.5, ease: "back.out(1.3)" }, wt);
+          wt += 0.13 + w.textContent.length * 0.012;
+        });
+
+        // hub establishes the center (visible well before t=0.5s)
+        tl.fromTo("#f04r-hub",
+          { opacity: 0, scale: 0.7 },
+          { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.5)" }, 0.35);
+
+        // chips spring into the ring (avatar-cloud-network staggered entry)
+        chipEls.forEach(function (c, i) {
+          tl.fromTo(c.el,
+            { opacity: 0, scale: 0 },
+            { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.7)" },
+            0.55 + i * 0.10);
+        });
+
+        // faint orbit ellipse settles under the ring
+        tl.fromTo("#f04r-orbit",
+          { opacity: 0 },
+          { opacity: 0.16, duration: 0.5, ease: "power1.out" }, 1.35);
+
+        /* Scene 2 (1.6–3.6s) — connectors draw chip→hub, then resolve on the core */
+        lineEls.forEach(function (l, i) {
+          tl.to(l.el, {
+            strokeDashoffset: 0,
+            duration: 0.5,
+            ease: "power2.out"
+          }, 1.6 + i * 0.06);
+        });
+
+        // selective focus: non-chosen chips blur + dim (depth-of-field-blur,
+        // blur scaled by data-depth), non-chosen lines recede
+        chipEls.forEach(function (c) {
+          if (c.cfg.chosen) return;
+          var depth = Number(c.el.dataset.depth) || 1;
+          tl.to(c.el, {
+            "--dof": (2.2 * depth) + "px",
+            opacity: 0.45,
+            duration: 0.75,
+            ease: "power2.inOut"
+          }, 2.55);
+        });
+        lineEls.forEach(function (l) {
+          tl.to(l.el, { opacity: 0.15, duration: 0.75, ease: "power2.inOut" }, 2.55);
+        });
+        tl.to("#f04r-orbit", { opacity: 0.07, duration: 0.75, ease: "power2.inOut" }, 2.55);
+
+        // the chosen path redraws thicker in accent (hub → cheapest chip)
+        tl.to(accent, {
+          strokeDashoffset: 0,
+          duration: 0.55,
+          ease: "power2.out"
+        }, 2.55);
+
+        // chosen chip pops — the only chip left sharp
+        tl.to(chosen.chip, {
+          scale: 1.1,
+          duration: 0.45,
+          ease: "back.out(2)"
+        }, 2.95);
+
+        // "Routed to the fastest, cheapest option —" reveals lower-center
+        tl.fromTo("#f04r-cap1",
+          { opacity: 0, y: 26 },
+          { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 3.0);
+
+        // price tag chip pops on the chosen path
+        tl.fromTo("#f04r-tag",
+          { opacity: 0, scale: 0 },
+          { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 3.1);
+
+        /* Scene 3 (3.6–5.0s) — gentle single camera push toward the hub
+           (multi-phase-camera: one move, then locked; no drift) */
+        tl.to("#f04r-camera", {
+          scale: 1.065,
+          duration: 1.15,
+          ease: "power2.inOut"
+        }, 3.6);
+
+        // "AUTOMATICALLY." lands in accent as the final word; hold
+        tl.fromTo("#f04r-cap2",
+          { opacity: 0, scale: 0.55 },
+          { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 3.8);
+
+        window.__timelines["04-routing"] = tl;
+      })();
+    </script>
+  </div>
+</template>

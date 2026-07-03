@@ -1,0 +1,348 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Frame 06 — Proof: the number</title>
+    <!-- head is source-file metadata only; the runtime clones ONLY the <template> contents -->
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face{font-family:"Cal Sans";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/CalSansUI.woff2") format("woff2");}
+        @font-face{font-family:"Gilroy-Bold";font-weight:700;font-style:normal;font-display:block;src:url("assets/fonts/GilroyBold-Bold.woff") format("woff");}
+
+        /* Root: styled via #root — never via a class on the composition root */
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          container-type: size;
+        }
+
+        /* Full-bleed cream ground — a dedicated clip layer, never painted on #root */
+        .f06-bg {
+          position: absolute;
+          inset: 0;
+          background: #FFFAF0;
+          z-index: 0;
+        }
+
+        /* Camera wrapper — transform driven exclusively by GSAP (no CSS transform here) */
+        #f06-cam {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          transform-origin: 50% 50%;
+          will-change: transform;
+        }
+
+        /* ——— chrome (static frame furniture, outside the camera) ——— */
+        #f06-chrome {
+          position: absolute;
+          top: 44px;
+          left: 64px;
+          right: 64px;
+          z-index: 2;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .f06-chrome-label {
+          font-family: monospace;
+          font-size: 21px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #24061A;
+          font-weight: 700;
+        }
+        .f06-chrome-pill {
+          font-family: monospace;
+          font-size: 19px;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: #24061A;
+          background: #FFFAF0;
+          border: 4px solid #24061A;
+          border-radius: 999px; /* the single rounded element on this frame */
+          padding: 8px 24px;
+        }
+
+        /* ——— Scene 1: lead + counter ——— */
+        #f06-lead {
+          position: absolute;
+          top: 156px;
+          left: 0;
+          right: 0;
+          text-align: center;
+          font-family: "Gilroy-Bold", sans-serif;
+          font-weight: 700;
+          font-size: 44px;
+          line-height: 1.2;
+          color: #24061A;
+        }
+        #f06-counterwrap {
+          position: absolute;
+          top: 200px;
+          left: 0;
+          right: 0;
+          height: 500px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .f06-counter-row {
+          display: flex;
+          align-items: baseline;
+          gap: 22px;
+        }
+        #f06-cnt {
+          display: block;
+          width: 650px;
+          text-align: right;
+          font-family: "Cal Sans", sans-serif;
+          font-weight: 600;
+          color: #EB3D5B;
+          font-variant-numeric: tabular-nums; /* mandatory — stable digit widths */
+          font-size: 280px; /* GSAP tweens this to 560px with the value */
+          line-height: 0.85;
+          letter-spacing: -0.02em;
+        }
+        #f06-pct {
+          display: inline-block;
+          font-family: "Cal Sans", sans-serif;
+          font-weight: 600;
+          color: #EB3D5B;
+          font-size: 250px;
+          line-height: 0.85;
+          letter-spacing: -0.02em;
+        }
+
+        /* ——— Scene 2: flanking price cards ——— */
+        .f06-pcard {
+          position: absolute;
+          width: 380px;
+          box-sizing: border-box;
+          background: #FFE4EC;
+          border: 8px solid #24061A;
+          border-radius: 0;
+          padding: 26px 28px;
+        }
+        #f06-card-l { left: 140px; top: 330px; }
+        #f06-card-r { right: 140px; top: 374px; }
+        .f06-pcard-model {
+          font-family: monospace;
+          font-weight: 700;
+          font-size: 21px;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: #24061A;
+          margin-bottom: 16px;
+        }
+        .f06-pcard-row {
+          display: flex;
+          align-items: baseline;
+          gap: 12px;
+          white-space: nowrap;
+        }
+        .f06-pcard-list {
+          font-family: monospace;
+          font-size: 26px;
+          color: #24061A;
+          opacity: 0.45;
+          text-decoration: line-through;
+        }
+        .f06-pcard-arrow {
+          font-family: monospace;
+          font-size: 26px;
+          color: #24061A;
+        }
+        .f06-pcard-new {
+          font-family: "Cal Sans", sans-serif;
+          font-weight: 600;
+          font-size: 46px;
+          line-height: 0.92;
+          letter-spacing: -0.01em;
+          color: #24061A;
+        }
+        .f06-pcard-unit {
+          font-family: monospace;
+          font-size: 19px;
+          color: #24061A;
+          opacity: 0.65;
+        }
+        .f06-pcard-track {
+          margin-top: 22px;
+          height: 16px;
+          background: #FFFAF0;
+          border: 3px solid #24061A;
+          border-radius: 0;
+          overflow: hidden;
+        }
+        .f06-pcard-fill {
+          width: 100%; /* REQUIRED — scaleX of a 0-width fill stays invisible */
+          height: 100%;
+          background: #F06C83;
+          transform: scaleX(0);
+          transform-origin: left center;
+        }
+
+        /* ——— Scene 3: support line ——— */
+        #f06-support {
+          position: absolute;
+          top: 756px;
+          left: 0;
+          right: 0;
+          text-align: center;
+          font-family: "Cal Sans", sans-serif;
+          font-weight: 600;
+          font-size: 46px;
+          line-height: 0.92;
+          letter-spacing: -0.01em;
+          color: #24061A;
+        }
+        .f06-sup {
+          display: inline-block;
+        }
+        #f06-sup-1 { margin-right: 18px; }
+      </style>
+
+      <div id="root" data-composition-id="06-savings" data-width="1920" data-height="1080" data-duration="4.5">
+        <!-- full-bleed ground as a clip on the lowest track -->
+        <div class="clip f06-bg" data-start="0" data-duration="4.5" data-track-index="0"></div>
+
+        <!-- one camera wraps the scene content -->
+        <div id="f06-cam">
+          <div id="f06-lead">Save up to</div>
+
+          <div id="f06-counterwrap">
+            <div class="f06-counter-row">
+              <span id="f06-cnt">0</span><span id="f06-pct">%</span>
+            </div>
+          </div>
+
+          <div class="f06-pcard" id="f06-card-l">
+            <div class="f06-pcard-model">Sonnet 5</div>
+            <div class="f06-pcard-row">
+              <span class="f06-pcard-list">$3.00</span>
+              <span class="f06-pcard-arrow">&#8594;</span>
+              <span class="f06-pcard-new">$2.00</span>
+              <span class="f06-pcard-unit">/M in</span>
+            </div>
+            <div class="f06-pcard-track"><div class="f06-pcard-fill" id="f06-fill-l"></div></div>
+          </div>
+
+          <div class="f06-pcard" id="f06-card-r">
+            <div class="f06-pcard-model">Gemini 3.1 Pro</div>
+            <div class="f06-pcard-row">
+              <span class="f06-pcard-list">$2.50</span>
+              <span class="f06-pcard-arrow">&#8594;</span>
+              <span class="f06-pcard-new">$2.00</span>
+              <span class="f06-pcard-unit">/M in</span>
+            </div>
+            <div class="f06-pcard-track"><div class="f06-pcard-fill" id="f06-fill-r"></div></div>
+          </div>
+
+          <div id="f06-support">
+            <span class="f06-sup" id="f06-sup-1">on every call.</span><span class="f06-sup" id="f06-sup-2">No surprise bills.</span>
+          </div>
+        </div>
+
+        <!-- static chrome above the camera -->
+        <div id="f06-chrome">
+          <span class="f06-chrome-label">InferenceSaver</span>
+          <span class="f06-chrome-pill">Proof &#183; 06</span>
+        </div>
+      </div>
+
+      <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+      <script>
+        window.__timelines = window.__timelines || {};
+        (function () {
+          var tl = gsap.timeline({ paused: true });
+
+          var cam = document.getElementById("f06-cam");
+          var cnt = document.getElementById("f06-cnt");
+
+          /* ——— Scene 1 (0.0–1.8s): "Save up to" reveals, then the value-scaled count-up ——— */
+          tl.fromTo("#f06-lead",
+            { opacity: 0, y: 36 },
+            { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.0);
+
+          tl.fromTo("#f06-chrome",
+            { opacity: 0, y: -14 },
+            { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.05);
+
+          tl.fromTo("#f06-counterwrap",
+            { opacity: 0 },
+            { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.2);
+
+          // counting-dynamic-scale: value + font-size in ONE tween, shared power3.out
+          var count = { value: 0, fontSize: 280 };
+          tl.to(count, {
+            value: 80,
+            fontSize: 560,
+            duration: 1.5,
+            ease: "power3.out",
+            onUpdate: function () {
+              cnt.textContent = String(Math.round(count.value));
+              cnt.style.fontSize = count.fontSize + "px";
+            }
+          }, 0.3);
+
+          // "%" suffix lands AFTER the count crests (no overshoot — silent-film grammar)
+          tl.fromTo("#f06-pct",
+            { opacity: 0, y: 30 },
+            { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 1.8);
+
+          /* ——— Scene 2 (1.8–3.2s): price cards enter from the wings, staggered long-tail ——— */
+          tl.fromTo("#f06-card-l",
+            { x: -340, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 1.8);
+          tl.fromTo("#f06-card-r",
+            { x: 340, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 1.95);
+
+          // stat-bars-and-fills: scaleX from a left origin (routed price share of list)
+          tl.fromTo("#f06-fill-l",
+            { scaleX: 0 },
+            { scaleX: 0.67, duration: 0.85, ease: "power2.out" }, 2.25); // $2.00 of $3.00
+          tl.fromTo("#f06-fill-r",
+            { scaleX: 0 },
+            { scaleX: 0.80, duration: 0.85, ease: "power2.out" }, 2.35); // $2.00 of $2.50
+
+          /* ——— multi-phase-camera: push THROUGH between the cards toward the numeral ——— */
+          var phase = { scale: 1 };
+          tl.to(phase, { scale: 1.06, duration: 1.3, ease: "power2.inOut" }, 1.85);
+
+          // micro-drift with a decaying envelope — exactly zero by 3.2s so the climax locks dead-still
+          var drift = { t: 0 };
+          tl.to(drift, {
+            t: 1,
+            duration: 3.2,
+            ease: "none",
+            onUpdate: function () {
+              var env = 1 - drift.t * drift.t;
+              var p = drift.t * Math.PI * 2 * 1.2;
+              var dx = Math.sin(p) * 4 * env;
+              var dy = Math.sin(p * 1.3) * 2.5 * env;
+              cam.style.transform =
+                "scale(" + phase.scale + ") translate(" + dx + "px, " + dy + "px)";
+            }
+          }, 0);
+
+          /* ——— Scene 3 (3.2–4.5s): support line lands, then everything holds dead-still ——— */
+          tl.fromTo("#f06-sup-1",
+            { opacity: 0, y: 30 },
+            { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 3.2);
+          tl.fromTo("#f06-sup-2",
+            { opacity: 0, y: 30 },
+            { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 3.42);
+
+          // no exit — the root transition owns it; final ~0.5s is the allocated held climax
+
+          window.__timelines["06-savings"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

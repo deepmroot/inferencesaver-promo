@@ -1,0 +1,391 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>02-pain — the pile-up</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Cal Sans";
+          font-weight: 300 700;
+          font-style: normal;
+          font-display: block;
+          src: url("assets/fonts/CalSansUI.woff2") format("woff2");
+        }
+        @font-face {
+          font-family: "Gilroy-Bold";
+          font-weight: 700;
+          font-style: normal;
+          font-display: block;
+          src: url("assets/fonts/GilroyBold-Bold.woff") format("woff");
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          width: 1920px;
+          height: 1080px;
+          overflow: hidden;
+          container-type: size;
+        }
+
+        /* Full-bleed ground lives on a clip, never on #root */
+        .bg {
+          position: absolute;
+          inset: 0;
+          background: #fffaf0;
+        }
+        .stage {
+          position: absolute;
+          inset: 0;
+        }
+
+        /* ---------- dim / depth-of-field layers ---------- */
+        .dim {
+          --dof: 0px;
+          filter: blur(var(--dof));
+          will-change: filter, transform;
+        }
+
+        /* ---------- headline stack ---------- */
+        .stack {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 18.6cqw;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1.1cqw;
+          z-index: 4;
+        }
+        .stack-line {
+          font-family: "Cal Sans", sans-serif;
+          font-weight: 600;
+          font-size: 4cqw;
+          line-height: 0.92;
+          letter-spacing: -0.01em;
+          color: #24061a;
+          text-align: center;
+        }
+
+        /* ---------- payoff ---------- */
+        .payoff-wrap {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 0;
+          bottom: 14%;
+          display: grid;
+          place-items: center;
+          z-index: 10;
+        }
+        .payoff {
+          font-family: "Cal Sans", sans-serif;
+          font-weight: 600;
+          font-size: 4.9cqw;
+          line-height: 0.95;
+          letter-spacing: -0.01em;
+          color: #eb3d5b;
+          text-align: center;
+          max-width: 58cqw;
+          text-wrap: balance;
+        }
+
+        /* ---------- crowd props ---------- */
+        .mono {
+          font-family: monospace;
+          font-size: 1.25cqw;
+          font-weight: 700;
+          letter-spacing: 0.07em;
+          text-transform: uppercase;
+          color: #24061a;
+          white-space: nowrap;
+        }
+        .chip {
+          position: absolute;
+          display: flex;
+          align-items: center;
+          gap: 0.8cqw;
+          padding: 1cqw 1.4cqw;
+          background: #ffe4ec;
+          border: 0.3cqw solid #24061a;
+          box-shadow: 0.5cqw 0.5cqw 0 #24061a;
+        }
+        .card {
+          position: absolute;
+          background: #fffaf0;
+          border: 0.4cqw solid #24061a;
+          box-shadow: 0.6cqw 0.6cqw 0 #24061a;
+        }
+
+        /* dashboard card (scene 1) */
+        #pain-card1 {
+          left: 6.8cqw;
+          top: 4.7cqw;
+          width: 29cqw;
+          z-index: 1;
+          padding: 1.2cqw 1.4cqw 1.4cqw;
+        }
+        .card-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding-bottom: 0.9cqw;
+          border-bottom: 0.2cqw solid #24061a;
+          margin-bottom: 1cqw;
+        }
+        .dots {
+          display: flex;
+          gap: 0.45cqw;
+        }
+        .dot {
+          width: 0.55cqw;
+          height: 0.55cqw;
+          border-radius: 50%;
+          background: #24061a;
+        }
+        .bar {
+          height: 1.15cqw;
+          background: #ffe4ec;
+          border: 0.15cqw solid #24061a;
+          margin-bottom: 0.7cqw;
+        }
+        .card-foot {
+          margin-top: 1cqw;
+        }
+
+        /* api-keys card (wave 2) */
+        #pain-card2 {
+          left: 74.5cqw;
+          top: 22.4cqw;
+          width: 19.5cqw;
+          z-index: 2;
+        }
+        .k-head {
+          background: #24061a;
+          color: #fffaf0;
+          font-family: monospace;
+          font-size: 1.25cqw;
+          font-weight: 700;
+          letter-spacing: 0.07em;
+          text-transform: uppercase;
+          padding: 0.7cqw 1.1cqw;
+        }
+        .k-row {
+          display: flex;
+          justify-content: space-between;
+          padding: 0.7cqw 1.1cqw;
+          border-top: 0.15cqw solid #24061a;
+          font-size: 1.1cqw;
+        }
+        .k-row:first-of-type {
+          border-top: none;
+        }
+
+        /* tabs chip (wave 1) */
+        #pain-tabs {
+          left: 61.5cqw;
+          top: 7.3cqw;
+          z-index: 3;
+          display: flex;
+          align-items: stretch;
+          padding: 0;
+          gap: 0;
+          background: #fffaf0;
+        }
+        .tab {
+          padding: 0.75cqw 1.05cqw;
+          border-left: 0.2cqw solid #24061a;
+        }
+        .tab:first-child {
+          border-left: none;
+          background: #24061a;
+          color: #fffaf0;
+        }
+
+        /* chip positions */
+        #pain-inv1 {
+          left: 13.5cqw;
+          top: 22.4cqw;
+          z-index: 2;
+        }
+        #pain-inv2 {
+          left: 69.8cqw;
+          top: 19.8cqw;
+          z-index: 2;
+        }
+        #pain-billtab {
+          left: 40.6cqw;
+          top: 6.2cqw;
+          z-index: 3;
+        }
+        #pain-key1 {
+          left: 15.6cqw;
+          top: 36.5cqw;
+          z-index: 5;
+        }
+        #pain-key2 {
+          left: 64.6cqw;
+          top: 34.4cqw;
+          z-index: 5;
+        }
+      </style>
+
+      <div id="root" data-composition-id="02-pain" data-width="1920" data-height="1080" data-duration="4">
+        <div class="bg clip" data-start="0" data-duration="4" data-track-index="0"></div>
+
+        <div class="stage clip" data-start="0" data-duration="4" data-track-index="1">
+          <!-- Scene 1: dashboard card behind the headline, upper-left -->
+          <div class="card dim" id="pain-card1" data-depth="2">
+            <div class="card-head">
+              <span class="mono">usage · dashboard</span>
+              <span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
+            </div>
+            <div class="bar" style="width: 72%"></div>
+            <div class="bar" style="width: 48%"></div>
+            <div class="bar" style="width: 60%"></div>
+            <div class="card-foot mono">spend — $—,———</div>
+          </div>
+
+          <!-- Headline stack (cue-paced) -->
+          <div class="stack dim" id="pain-stack" data-depth="1">
+            <div class="stack-line" id="pain-line1">4 dashboards.</div>
+            <div class="stack-line" id="pain-line2">4 bills.</div>
+            <div class="stack-line" id="pain-line3">4 API keys.</div>
+          </div>
+
+          <!-- Wave 1: bills close in -->
+          <div class="chip dim" id="pain-inv1" data-depth="2" data-fx="-520" data-fy="0">
+            <span class="mono">invoice · $—,———</span>
+          </div>
+          <div class="chip dim" id="pain-billtab" data-depth="2" data-fx="0" data-fy="-280">
+            <span class="mono">autopay · card ••••</span>
+          </div>
+          <div class="chip dim" id="pain-inv2" data-depth="2" data-fx="520" data-fy="0">
+            <span class="mono">invoice #— · $—,———</span>
+          </div>
+          <div class="chip dim mono" id="pain-tabs" data-depth="2" data-fx="180" data-fy="-300">
+            <span class="tab">usage</span><span class="tab">billing</span><span class="tab">keys</span><span class="tab">limits</span>
+          </div>
+
+          <!-- Wave 2: API keys close in -->
+          <div class="chip dim" id="pain-key1" data-depth="2" data-fx="-460" data-fy="260">
+            <span class="mono">sk-••••••••••••••••</span>
+          </div>
+          <div class="card dim" id="pain-card2" data-depth="2" data-fx="420" data-fy="0">
+            <div class="k-head">api keys</div>
+            <div class="k-row mono"><span>sk-••••••</span><span>active</span></div>
+            <div class="k-row mono"><span>sk-••••••</span><span>active</span></div>
+            <div class="k-row mono"><span>sk-••••••</span><span>revoked</span></div>
+          </div>
+          <div class="chip dim" id="pain-key2" data-depth="2" data-fx="460" data-fy="240">
+            <span class="mono">key-••••••••••••</span>
+          </div>
+
+          <!-- Scene 3 payoff: punches through the frozen crowd -->
+          <div class="payoff-wrap">
+            <div class="payoff dim" id="pain-payoff">And still not the best price.</div>
+          </div>
+        </div>
+      </div>
+
+      <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+      <script>
+        window.__timelines = window.__timelines || {};
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const $ = (id) => document.getElementById(id);
+
+          /* ── Scene 1 (0.0–1.2s): "4 dashboards." lands; one card slides in behind, upper-left ── */
+          tl.fromTo(
+            $("pain-card1"),
+            { x: -360, y: -150, opacity: 0 },
+            { x: 0, y: 0, opacity: 1, duration: 0.95, ease: "power3.out" },
+            0.05
+          );
+          tl.fromTo(
+            $("pain-line1"),
+            { y: 46, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.85, ease: "power3.out" },
+            0.14
+          );
+
+          /* ── Scene 2 (1.2–2.6s): lines stack on cue; chips close in from all four edges
+                 (center-outward-expansion, reversed: edge start → crowded target) ── */
+          tl.fromTo(
+            $("pain-line2"),
+            { y: 42, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" },
+            1.2
+          );
+
+          const closeIn = (ids, at, dur, stagger) => {
+            ids.forEach((id, i) => {
+              const el = $(id);
+              tl.fromTo(
+                el,
+                { x: Number(el.dataset.fx), y: Number(el.dataset.fy), opacity: 0, scale: 0.94 },
+                { x: 0, y: 0, opacity: 1, scale: 1, duration: dur, ease: "power3.out" },
+                at + i * stagger
+              );
+            });
+          };
+
+          /* wave 1 — bills / billing surface, from left, top, right */
+          closeIn(["pain-inv1", "pain-billtab", "pain-inv2", "pain-tabs"], 1.26, 0.7, 0.07);
+
+          tl.fromTo(
+            $("pain-line3"),
+            { y: 42, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" },
+            1.9
+          );
+
+          /* wave 2 — key chips, from bottom corners + right; land already tight */
+          closeIn(["pain-key1", "pain-card2", "pain-key2"], 1.94, 0.5, 0.07);
+
+          /* edges tighten — wave-1 crowd creeps toward center, then freezes at ~2.58 */
+          [
+            ["pain-card1", 40, 30],
+            ["pain-inv1", 34, -6],
+            ["pain-inv2", -36, 6],
+            ["pain-tabs", -24, 26],
+            ["pain-billtab", 0, 30],
+          ].forEach(([id, cx, cy]) => {
+            tl.to($(id), { x: cx, y: cy, duration: 0.4, ease: "power1.inOut" }, 2.18);
+          });
+
+          /* ── Scene 3 (2.6–4.0s): crowd freezes claustrophobic-tight, dims under selective
+                 blur (depth-of-field-blur: tween --dof + opacity, focal payoff stays sharp) ── */
+          gsap.utils.toArray("[data-depth]").forEach((el) => {
+            const d = Number(el.dataset.depth) || 1;
+            tl.to(
+              el,
+              {
+                "--dof": (d === 1 ? 6 : 8) + "px",
+                opacity: d === 1 ? 0.25 : 0.38,
+                duration: 0.55,
+                ease: "power2.inOut",
+              },
+              2.6
+            );
+          });
+
+          /* payoff punches through — inverse zoom-through arrival: oversized, blurred,
+             retracts sharp into the focal plane; then dead-still hold to the end */
+          tl.fromTo(
+            $("pain-payoff"),
+            { scale: 1.3, opacity: 0, "--dof": "10px" },
+            { scale: 1, opacity: 1, "--dof": "0px", duration: 0.75, ease: "expo.out" },
+            2.72
+          );
+
+          window.__timelines["02-pain"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

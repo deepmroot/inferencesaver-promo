@@ -1,0 +1,256 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Frame 3 — Product intro. Everything the runtime needs lives inside <template>. -->
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face{font-family:"Cal Sans";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/CalSansUI.woff2") format("woff2");}
+        @font-face{font-family:"Gilroy-Bold";font-weight:700;font-style:normal;font-display:block;src:url("assets/fonts/GilroyBold-Bold.woff") format("woff");}
+        @font-face{font-family:"Gilroy-Medium";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/GilroyMedium-Medium.woff") format("woff");}
+        @font-face{font-family:"Gilroy-Regular";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/GilroyRegular-Regular.woff") format("woff");}
+
+        /* Root styled by #root only (scoper drops root-class rules). */
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          container-type: size;
+        }
+
+        /* Full-bleed cream ground — a dedicated clip, never painted on #root. */
+        .i3-bg {
+          position: absolute;
+          inset: 0;
+          background: #FFFAF0;
+        }
+
+        .i3-stage {
+          position: absolute;
+          inset: 0;
+        }
+
+        /* Ambient glow layer — behind the lockup, centered via margins (no CSS
+           transform, so GSAP scale can own the transform channel). */
+        #f03-glow {
+          position: absolute;
+          z-index: 1;
+          left: 50%;
+          top: 41%;
+          width: 58cqw;
+          height: 32cqw;
+          margin-left: -29cqw;
+          margin-top: -16cqw;
+          background: radial-gradient(closest-side, rgba(255, 228, 236, 0.95) 0%, rgba(255, 228, 236, 0.55) 45%, rgba(255, 228, 236, 0) 72%);
+          opacity: 0;
+          pointer-events: none;
+          will-change: transform, opacity;
+        }
+
+        /* Content column — vertically biased up so everything clears the
+           bottom-17% caption keep-out (content stays above y ≈ 896). */
+        .i3-col {
+          position: absolute;
+          inset: 0;
+          z-index: 2;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding-bottom: 14cqh;
+        }
+
+        #f03-meet {
+          font-family: "Gilroy-Bold", sans-serif;
+          font-weight: 700;
+          font-size: 1.7cqw;
+          line-height: 1.3;
+          letter-spacing: 0.02em;
+          color: #24061A;
+          will-change: transform, opacity;
+        }
+
+        /* The lockup: ink logo tile + wordmark */
+        #f03-lockup {
+          display: flex;
+          align-items: center;
+          gap: 1.7cqw;
+          margin-top: 1.9cqw;
+          transform-origin: 50% 50%;
+          will-change: transform, opacity;
+        }
+        #f03-mark {
+          width: 6.6cqw;
+          height: 6.6cqw;
+          background: #24061A;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex: 0 0 auto;
+          transform-origin: 50% 50%;
+          will-change: transform, opacity;
+        }
+        #f03-mark img {
+          display: block;
+          width: 80%;
+          height: auto;
+        }
+        #f03-word {
+          font-family: "Cal Sans", sans-serif;
+          font-weight: 600;
+          font-size: 7.4cqw;
+          line-height: 0.9;
+          letter-spacing: -0.01em;
+          color: #24061A;
+          white-space: nowrap;
+        }
+        #f03-word .i3-accent {
+          color: #EB3D5B;
+        }
+
+        /* Thesis row — three beats, each its own slam */
+        #f03-thesis {
+          display: flex;
+          align-items: baseline;
+          gap: 2.4cqw;
+          margin-top: 3.1cqw;
+        }
+        .i3-beat {
+          font-family: "Cal Sans", sans-serif;
+          font-weight: 600;
+          font-size: 2.1cqw;
+          line-height: 1;
+          letter-spacing: -0.01em;
+          color: #24061A;
+          white-space: nowrap;
+          will-change: transform, opacity, filter;
+        }
+        #f03-b3 {
+          position: relative;
+          color: #EB3D5B;
+        }
+        #f03-underline {
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: -0.65cqw;
+          height: 0.3cqw;
+          background: #24061A;
+          will-change: transform;
+        }
+      </style>
+
+      <div id="root" data-composition-id="03-intro" data-width="1920" data-height="1080">
+        <!-- Full-bleed ground on its own lowest-track clip -->
+        <div class="i3-bg clip" data-start="0" data-duration="4.5" data-track-index="0"></div>
+
+        <!-- Content stage -->
+        <div class="i3-stage clip" data-start="0" data-duration="4.5" data-track-index="1">
+          <div id="f03-glow"></div>
+          <div class="i3-col">
+            <div id="f03-meet">Meet</div>
+
+            <div id="f03-lockup">
+              <div id="f03-mark"><img src="assets/logo-e4e1c488.svg" alt="" /></div>
+              <div id="f03-word">Inference<span class="i3-accent">Saver</span></div>
+            </div>
+
+            <div id="f03-thesis">
+              <div class="i3-beat" id="f03-b1">Every model.</div>
+              <div class="i3-beat" id="f03-b2">One API.</div>
+              <div class="i3-beat" id="f03-b3">Always the best price.<div id="f03-underline"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+      <script>
+        window.__timelines = window.__timelines || {};
+        const tl = gsap.timeline({ paused: true });
+
+        /* ── Scene 1 (0.0–1.4s): relief — quiet cream, then the lockup lands ── */
+
+        // "Meet" fades up small
+        tl.fromTo(
+          "#f03-meet",
+          { opacity: 0, y: 26 },
+          { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+          0.1,
+        );
+
+        // Wordmark lockup — spring-pop entrance (the sanctioned playful overshoot).
+        // Scale rides back.out; opacity resolves fast on its own tween so the
+        // hero is clearly visible by t <= 0.5s.
+        tl.fromTo(
+          "#f03-lockup",
+          { scale: 0 },
+          { scale: 1, duration: 0.62, ease: "back.out(1.5)" },
+          0.38,
+        );
+        tl.fromTo(
+          "#f03-lockup",
+          { opacity: 0 },
+          { opacity: 1, duration: 0.26, ease: "power2.out" },
+          0.38,
+        );
+        // Logo tile seats itself with a tiny hand-placed settle
+        tl.fromTo(
+          "#f03-mark",
+          { scale: 0.4, rotation: -8, opacity: 0 },
+          { scale: 1, rotation: 0, opacity: 1, duration: 0.5, ease: "back.out(1.6)" },
+          0.52,
+        );
+
+        /* ── Scene 2 (1.4–3.4s): kinetic beat slam — one shared beat array,
+              a DISTINCT entrance per phrase (power4 / expo / circ) ── */
+        const BEATS = [1.45, 2.1, 2.75];
+
+        // Beat 1 — slam: oversized + blurred resolves sharp
+        tl.fromTo(
+          "#f03-b1",
+          { scale: 1.45, opacity: 0, filter: "blur(14px)" },
+          { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "power4.out" },
+          BEATS[0],
+        );
+
+        // Beat 2 — side-snap from the left
+        tl.fromTo(
+          "#f03-b2",
+          { x: -170, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" },
+          BEATS[1],
+        );
+
+        // Beat 3 — heavy rise with momentum, lands in accent
+        tl.fromTo(
+          "#f03-b3",
+          { y: 76, rotation: 2.5, opacity: 0 },
+          { y: 0, rotation: 0, opacity: 1, duration: 0.55, ease: "circ.out" },
+          BEATS[2],
+        );
+
+        // Finale earns the hold: ink underline sweeps under the accent phrase
+        tl.fromTo(
+          "#f03-underline",
+          { scaleX: 0, transformOrigin: "0% 50%" },
+          { scaleX: 1, transformOrigin: "0% 50%", duration: 0.38, ease: "power3.out" },
+          3.28,
+        );
+
+        /* ── Scene 3 (3.4–4.5s): ambient glow blooms behind the lockup
+              (bloom-and-hold — short hold, no breathe), everything else still ── */
+        tl.fromTo(
+          "#f03-glow",
+          { opacity: 0, scale: 0.86 },
+          { opacity: 0.38, scale: 1, duration: 0.95, ease: "power2.out" },
+          3.45,
+        );
+
+        window.__timelines["03-intro"] = tl;
+      </script>
+    </template>
+  </body>
+</html>
